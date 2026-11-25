@@ -19,8 +19,8 @@
 | GPU | Intel Iris Xe Graphics (`8086:A7A0`, 96 EU) | ✅ Working (Metal 2, 1536 MB) |
 | Display | 13.4" 1920 x 1200 FHD+ eDP | ✅ Working |
 | Audio | SoundWire: 2× RT1316 amplifiers + RT714 microphones (cAVS DSP) | ✅ Working (AudShim, speakers + mic) |
-| WiFi | Intel AX211 (CNVi, `8086:51F1`) | ✅ Working (AirportItlwm) |
-| Bluetooth | Intel AX211 | ✅ Working |
+| WiFi | Intel AX211 (CNVi, `8086:51F1`) | ✅ Working ([ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) 0.7.0-alpha.3, AirDrop both ways) |
+| Bluetooth | Intel AX211 | ✅ Working (BTLEAdvFixup: Continuity, Universal Clipboard) |
 | SSD | Crucial P3 2TB | ✅ Working |
 | Keyboard | - | ✅ Working |
 | Trackpad | I2C haptic touchpad | ✅ Working (VoodooI2C, interrupt mode) |
@@ -46,7 +46,7 @@ and the RT714 microphones (Intel SOF firmware + topology), plus its `XeSpeakers`
 
 Graphics needs both halves of WhateverXe:
 
-1. `EFI/OC/Kexts/WhateverXe.kext` (in this repo): the Lilu plugin, built from `xps-unified`.
+1. `EFI/OC/Kexts/WhateverXe.kext` (in this repo): the Lilu plugin, built from `xps-unified` (WhateverXe 0.8.5 base).
 2. **WhateverXe Graphics** 0.4.4 (Apple's Tiger Lake driver bundles, installed into `/Library/Extensions` after macOS is installed).
 
 As in the WhateverXe 0.8.3 setup, AMFI stays on: [AMFIAnchor](https://github.com/b00t0x/AMFIAnchor) 0.1.2 and `AMFIAnchorInjector.kext` (the Graphics signing CA) load right after Lilu, in place of AMFIPass, whose entry is left disabled.
@@ -58,7 +58,12 @@ Boot-args specific to this machine:
 | --- | --- |
 | `-wex-resume-park` | Parks the firmware eDP scanout on hibernation resume so the display comes back cleanly |
 | `audshimcapdb=6` | AudShim speaker gain cap (dB) |
-| `hpmepp=64 hpmcst=0 hpmd3=1 hpmbt=0` | HybridPM power-management tuning |
+| `hpmepp=64 hpmauto=0 hpmcst=0 hpmd3=1 hpmbt=1` | HybridPM power-management tuning (`hpmbt=1` keeps Bluetooth out of reset) |
+| `ctrsmt=off` | CpuTopologyRebuild: no SMT on the P-cores (with IntelHybridCores) |
+| `-wex-noccs` | WhateverXe: keep compute off the Compute Command Streamer (b00t0x/WhateverXe#163) |
+| `-wex-s0-csb-resync` | WhateverXe: S0 deep-idle wake handling of the context-status buffer (#171) |
+| `-btleadv -btleadvnodupfilter` | BTLEAdvFixup: Continuity advertising, incl. iPhone → Mac Universal Clipboard |
+| `-itlawdl*`, `itlawdl*=` | ForbiddenItlwm AWDL (AirDrop) options |
 
 The 9320's firmware leaves the internal panel's port in "mode 0"; the `xps-unified` build admits it through the
 protected AUX lease, so **no extra flag is needed** (the 9720 uses `-wex-panel-handoff` instead).
@@ -113,7 +118,7 @@ from macOS, or from a Linux install (`/boot/efi`) if macOS won't boot.
 # Credits
 
 acidanthera (OpenCore, Lilu, VirtualSMC, AppleALC, HibernationFixup, RestrictEvents, BrightnessKeys),
-[b00t0x](https://github.com/b00t0x/WhateverXe) (WhateverXe), zxystd (itlwm / IntelBluetoothFirmware),
+[b00t0x](https://github.com/b00t0x/WhateverXe) (WhateverXe), zxystd (itlwm / IntelBluetoothFirmware), retropineaple (ForbiddenItlwm, BTLEAdvFixup), rodgod-rr (IntelHybridCores),
 VoodooI2C team, [JulioNectar](https://github.com/JulioNectar/Hackintosh-XPS13Plus-IrisXe-Tahoe) (AudShim, XPS 13 Plus Tahoe work),
 anv1552 / Thatisjigen (HybridPM), dhinakg (AMFIPass), b00t0x (AMFIAnchor), USBToolBox.
 
