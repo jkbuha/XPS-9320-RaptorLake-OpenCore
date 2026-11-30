@@ -46,8 +46,8 @@ and the RT714 microphones (Intel SOF firmware + topology), plus its `XeSpeakers`
 
 Graphics needs both halves of WhateverXe:
 
-1. `EFI/OC/Kexts/WhateverXe.kext` (in this repo): the Lilu plugin, built from `xps-unified` (WhateverXe 0.8.5 base). The `xps-unified` branch itself has since moved to the 0.8.6 base, verified on this laptop (Metal 2, 1536 MB); the kext here will follow in a later update.
-2. **WhateverXe Graphics** 0.4.4 with this repo's 0.8.5-base kext (0.4.5 for a 0.8.6-base build) (Apple's Tiger Lake driver bundles, installed into `/Library/Extensions` after macOS is installed).
+1. `EFI/OC/Kexts/WhateverXe.kext` (in this repo): the Lilu plugin, built from `xps-unified` 685665c (WhateverXe 0.8.6 base, RELEASE, UUID `9D8B7132`), verified on this laptop (Metal 2, 1536 MB).
+2. **WhateverXe Graphics** 0.4.5 (Apple's Tiger Lake driver bundles, installed into `/Library/Extensions` after macOS is installed).
 
 As in the WhateverXe 0.8.3 setup, AMFI stays on: [AMFIAnchor](https://github.com/b00t0x/AMFIAnchor) 0.1.2 and `AMFIAnchorInjector.kext` (the Graphics signing CA) load right after Lilu, in place of AMFIPass, whose entry is left disabled.
    Follow the installation steps in the [WhateverXe README](https://github.com/b00t0x/WhateverXe).
